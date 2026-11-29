@@ -188,11 +188,7 @@ class _PeerCardState extends State<_PeerCard>
                       Row(children: [
                         getOnline(isPortrait ? 4 : 8, peer.online),
                         Expanded(
-                            child: Text(
-                          peer.alias.isEmpty ? formatID(peer.id) : peer.alias,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall,
-                        )),
+                            child: _mtechPeerTitle(context, peer)),
                       ]).marginOnly(top: isPortrait ? 0 : 2),
                       Row(
                         children: [
@@ -370,11 +366,7 @@ class _PeerCardState extends State<_PeerCard>
                           child: Row(children: [
                         getOnline(8, peer.online),
                         Expanded(
-                            child: Text(
-                          peer.alias.isEmpty ? formatID(peer.id) : peer.alias,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall,
-                        )),
+                            child: _mtechPeerTitle(context, peer)),
                       ]).paddingSymmetric(vertical: 8)),
                       checkBoxOrActionMoreLandscape(peer, isTile: false),
                     ],
@@ -1606,4 +1598,33 @@ void connectInPeerTab(BuildContext context, Peer peer, PeerTabIndex tab,
       isViewCamera: isViewCamera,
       isTcpTunneling: isTcpTunneling,
       isRDP: isRDP);
+}
+
+/// Titulo do cartao do computador: apelido seguido do ID.
+/// O ID continua visivel mesmo quando o computador tem apelido.
+Widget _mtechPeerTitle(BuildContext context, Peer peer) {
+  final style = Theme.of(context).textTheme.titleSmall;
+  if (peer.alias.isEmpty) {
+    return Text(
+      formatID(peer.id),
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+  }
+  return Text.rich(
+    TextSpan(children: [
+      TextSpan(text: peer.alias),
+      TextSpan(
+        text: '  ${formatID(peer.id)}',
+        style: TextStyle(
+          fontWeight: FontWeight.normal,
+          fontSize: 11,
+          color: style?.color?.withOpacity(0.6),
+        ),
+      ),
+    ]),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: style,
+  );
 }
