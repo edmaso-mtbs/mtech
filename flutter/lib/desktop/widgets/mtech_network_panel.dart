@@ -31,6 +31,11 @@ class _MtechNetworkPanelState extends State<MtechNetworkPanel> {
   static const Color _mtechRed = Color(0xFFED1C24);
   static const String _ruleName = 'Suporte M-Tech (rede local)';
 
+  // A consulta automatica do IP publico acontece uma vez por abertura do app.
+  static bool _autoQueried = false;
+  static String _cachePublicIp = '';
+  static String _cacheProvider = '';
+
   List<_LocalAddr> _locals = [];
   String _publicIp = '';
   String _provider = '';
@@ -50,8 +55,18 @@ class _MtechNetworkPanelState extends State<MtechNetworkPanel> {
   @override
   void initState() {
     super.initState();
+    _publicIp = _cachePublicIp;
+    _provider = _cacheProvider;
     _loadLocal();
     _refreshStatus();
+    if (!_autoQueried) {
+      _autoQueried = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _loadPublic();
+        }
+      });
+    }
   }
 
   List<int> _utf16le(String text) {
@@ -194,6 +209,8 @@ class _MtechNetworkPanelState extends State<MtechNetworkPanel> {
       final org = (data['org'] ?? '')
           .toString()
           .replaceFirst(RegExp(r'^AS\d+\s*'), '');
+      _cachePublicIp = ip;
+      _cacheProvider = org;
       if (!mounted) return;
       setState(() {
         _publicIp = ip;
@@ -331,6 +348,12 @@ class _MtechNetworkPanelState extends State<MtechNetworkPanel> {
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 28),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                alignment: Alignment.centerLeft,
+              ),
               onPressed: _loading
                   ? null
                   : () {
@@ -338,7 +361,8 @@ class _MtechNetworkPanelState extends State<MtechNetworkPanel> {
                       _loadPublic();
                       _refreshStatus();
                     },
-              child: Text(_loading ? 'Consultando…' : 'Atualizar'),
+              child: Text(_loading ? 'Consultando…' : 'Atualizar',
+                  style: const TextStyle(fontSize: 12)),
             ),
           ),
         ],
