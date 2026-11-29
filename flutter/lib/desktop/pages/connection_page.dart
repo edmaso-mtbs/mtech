@@ -551,7 +551,27 @@ class _ConnectionPageState extends State<ConnectionPage>
                                       ? 'IP do computador (ex.: 192.168.0.10)'
                                       : translate('Enter Remote ID')),
                               contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 13)),
+                                  horizontal: 15, vertical: 13),
+                              suffixIcon:
+                                  ValueListenableBuilder<TextEditingValue>(
+                                valueListenable: fieldTextEditingController,
+                                builder: (context, value, _) =>
+                                    value.text.isEmpty
+                                        ? const SizedBox.shrink()
+                                        : IconButton(
+                                            tooltip: 'Limpar',
+                                            icon: const Icon(Icons.close,
+                                                size: 20),
+                                            onPressed: () {
+                                              fieldTextEditingController
+                                                  .clear();
+                                              _idController.id = '';
+                                              fieldFocusNode.requestFocus();
+                                            },
+                                          ),
+                              ),
+                              suffixIconConstraints: const BoxConstraints(
+                                  minWidth: 40, minHeight: 40)),
                           controller: fieldTextEditingController,
                           inputFormatters: [IDTextInputFormatter()],
                           onChanged: (v) {
