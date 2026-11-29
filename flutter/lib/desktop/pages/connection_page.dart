@@ -667,6 +667,17 @@ class _ConnectionPageState extends State<ConnectionPage>
               child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                 SizedBox(
                   height: 28.0,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      onConnect(isFileTransfer: true);
+                    },
+                    icon: const Icon(Icons.folder_open, size: 15),
+                    label: const Text('Transferir arquivos'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                SizedBox(
+                  height: 28.0,
                   child: ElevatedButton(
                     onPressed: () {
                       onConnect();
