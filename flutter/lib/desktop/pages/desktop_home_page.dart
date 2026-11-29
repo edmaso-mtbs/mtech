@@ -13,6 +13,7 @@ import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_network_panel.dart';
+import 'package:flutter_hbb/desktop/widgets/mtech_unattended_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:flutter_hbb/models/server_model.dart';
@@ -45,6 +46,8 @@ const Color _cardFg = Color(0xFF1E3A6E);
 class _DesktopHomePageState extends State<DesktopHomePage>
     with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   final _leftPaneScrollController = ScrollController();
+  // Cartao "Por que instalar?": comeca recolhido.
+  final RxBool _installTipOpen = false.obs;
 
   @override
   bool get wantKeepAlive => true;
@@ -88,11 +91,17 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     final isOutgoingOnly = bind.isOutgoingOnly();
     final children = <Widget>[
       if (!isOutgoingOnly) buildPresetPasswordWarning(),
-      if (bind.isCustomClient())
-        Align(
-          alignment: Alignment.center,
-          child: loadPowered(context),
+      Align(
+        alignment: Alignment.center,
+        child: const Padding(
+          padding: EdgeInsets.only(top: 6),
+          child: Text('Suporte M-Tech',
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.grey)),
         ),
+      ),
       Align(
         alignment: Alignment.center,
         child: loadLogo(),
@@ -101,6 +110,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),
       if (!isOutgoingOnly) const MtechNetworkPanel(),
+      if (!isOutgoingOnly) const MtechUnattendedPanel(),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
@@ -492,7 +502,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             () async {
           await rustDeskWinManager.closeAllSubWindows();
           bind.mainGotoInstall();
-        });
+        }, collapsible: true);
       } else if (bind.mainIsInstalledLowerVersion()) {
         return buildInstallCard(
             "Status", "Your installation is lower version.", "Click to upgrade",
@@ -614,7 +624,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       String? help,
       String? link,
       bool? closeButton,
-      String? closeOption}) {
+      String? closeOption,
+      bool collapsible = false}) {
     if (bind.mainGetBuildinOption(key: kOptionHideHelpCards) == 'Y' &&
         content != 'install_daemon_tip') {
       return const SizedBox();
@@ -666,7 +677,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             ]
                           : <Widget>[]) +
                       <Widget>[
-                        if (content.isNotEmpty)
+                        if (content.isNotEmpty && !collapsible)
                           Text(
                             translate(content),
                             style: TextStyle(
@@ -674,7 +685,47 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                 color: _cardFg,
                                 fontWeight: FontWeight.normal,
                                 fontSize: 13),
-                          ).marginOnly(bottom: 20)
+                          ).marginOnly(bottom: 20),
+                        if (content.isNotEmpty && collapsible)
+                          Obx(() => Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  InkWell(
+                                    onTap: () => _installTipOpen.value =
+                                        !_installTipOpen.value,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text('Por que instalar?',
+                                              style: TextStyle(
+                                                  color: _cardFg,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13)),
+                                        ),
+                                        Icon(
+                                            _installTipOpen.value
+                                                ? Icons.keyboard_arrow_up
+                                                : Icons.keyboard_arrow_down,
+                                            color: _cardFg,
+                                            size: 22),
+                                      ],
+                                    ),
+                                  ),
+                                  if (_installTipOpen.value)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 8),
+                                      child: Text(
+                                        translate(content),
+                                        style: TextStyle(
+                                            height: 1.5,
+                                            color: _cardFg,
+                                            fontWeight: FontWeight.normal,
+                                            fontSize: 13),
+                                      ),
+                                    ),
+                                  const SizedBox(height: 14),
+                                ],
+                              )),
                       ] +
                       (btnText.isNotEmpty
                           ? <Widget>[
