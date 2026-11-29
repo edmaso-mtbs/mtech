@@ -144,14 +144,21 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           children: [
             Column(
               children: [
-                SingleChildScrollView(
-                  controller: _leftPaneScrollController,
-                  child: Column(
-                    key: _childKey,
-                    children: children,
+                // Coluna rolavel: com a janela pequena, todo o painel
+                // (inclusive o botao Instalar) continua acessivel.
+                Expanded(
+                  child: Scrollbar(
+                    controller: _leftPaneScrollController,
+                    thumbVisibility: true,
+                    child: SingleChildScrollView(
+                      controller: _leftPaneScrollController,
+                      child: Column(
+                        key: _childKey,
+                        children: children,
+                      ),
+                    ),
                   ),
                 ),
-                Expanded(child: Container())
               ],
             ),
             if (isOutgoingOnly)
