@@ -2595,7 +2595,7 @@ class _AboutState extends State<_About> {
       final scrollController = ScrollController();
       return SingleChildScrollView(
         controller: scrollController,
-        child: _Card(title: translate('About RustDesk'), children: [
+        child: _Card(title: 'Sobre o Suporte M-Tech', children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2631,6 +2631,12 @@ class _AboutState extends State<_About> {
                     translate('Website'),
                     style: linkStyle,
                   ).marginSymmetric(vertical: 4.0)),
+              SelectionArea(
+                  child: const Text(
+                          'O Suporte M-Tech é baseado no RustDesk, software de código aberto '
+                          'distribuído sob a licença AGPL-3.0, desenvolvido originalmente por '
+                          'Purslane Tech Pte. Ltd. (rustdesk.com).')
+                      .marginSymmetric(vertical: 4.0)),
               Container(
                 decoration: const BoxDecoration(color: Color(0xFF2c8cff)),
                 padding:
