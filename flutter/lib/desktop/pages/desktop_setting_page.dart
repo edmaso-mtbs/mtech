@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:flutter_hbb/common/mtech_colors.dart';
+import 'package:flutter_hbb/desktop/widgets/mtech_color_settings.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -417,6 +419,10 @@ class _GeneralState extends State<_General> {
       children: [
         if (!isWeb) service(),
         theme(),
+        peerTabStyle(),
+        _Card(title: 'Cores do aplicativo', children: [
+          const MtechColorSettings(),
+        ]),
         _Card(title: 'Language', children: [language()]),
         if (!isWeb) hwcodec(),
         if (!isWeb) audio(context),
@@ -490,6 +496,31 @@ class _GeneralState extends State<_General> {
           groupValue: current,
           label: 'Follow System',
           onChanged: isOptFixed ? null : onChanged),
+    ]);
+  }
+
+  /// Escolhe se as abas da lista de computadores aparecem com texto ou simbolo.
+  Widget peerTabStyle() {
+    final current =
+        bind.mainGetLocalOption(key: 'mtech-tab-style') == 'icon' ? 'icon' : 'text';
+    onChanged(String value) async {
+      await bind.mainSetLocalOption(key: 'mtech-tab-style', value: value);
+      // Faz a lista de abas ser redesenhada na hora.
+      gFFI.peerTabModel.setMultiSelectionMode(false);
+      setState(() {});
+    }
+
+    return _Card(title: 'Abas da lista de computadores', children: [
+      _Radio<String>(context,
+          value: 'text',
+          groupValue: current,
+          label: 'Texto (Sessão Recente, Favoritos...)',
+          onChanged: onChanged),
+      _Radio<String>(context,
+          value: 'icon',
+          groupValue: current,
+          label: 'Símbolos',
+          onChanged: onChanged),
     ]);
   }
 

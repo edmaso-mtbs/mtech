@@ -12,6 +12,7 @@ import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
+import 'package:flutter_hbb/common/mtech_colors.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_network_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_unattended_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
@@ -48,6 +49,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   final _leftPaneScrollController = ScrollController();
   // Cartao "Por que instalar?": comeca recolhido.
   final RxBool _installTipOpen = false.obs;
+  final Future<String> _versionFuture = bind.mainGetVersion();
 
   @override
   bool get wantKeepAlive => true;
@@ -148,7 +150,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : 200.0,
+        width: isIncomingOnly ? 300.0 : 250.0,
         color: Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
@@ -166,6 +168,20 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                         key: _childKey,
                         children: children,
                       ),
+                    ),
+                  ),
+                ),
+                // Versao do aplicativo, fixa no canto inferior esquerdo.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 2, 10, 8),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FutureBuilder<String>(
+                      future: _versionFuture,
+                      builder: (context, snap) => Text(
+                          snap.hasData ? 'Versão ${snap.data}' : '',
+                          style: const TextStyle(
+                              fontSize: 11, color: Colors.grey)),
                     ),
                   ),
                 ),
@@ -222,7 +238,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         children: [
           Container(
             width: 2,
-            decoration: const BoxDecoration(color: MyTheme.accent),
+            decoration: BoxDecoration(color: MtechColors.accent),
           ).marginOnly(top: 5),
           Expanded(
             child: Padding(
@@ -293,7 +309,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 ? Theme.of(context).scaffoldBackgroundColor
                 : Theme.of(context).colorScheme.background,
             child: Icon(
-              Icons.more_vert_outlined,
+              Icons.settings_outlined,
               size: 20,
               color: hover.value ? textColor : textColor?.withOpacity(0.5),
             ),
@@ -329,7 +345,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           Container(
             width: 2,
             height: 52,
-            decoration: BoxDecoration(color: MyTheme.accent),
+            decoration: BoxDecoration(color: MtechColors.accent),
           ),
           Expanded(
             child: Padding(
@@ -1046,7 +1062,7 @@ void setPasswordDialog({VoidCallback? notEmptyCallback}) async {
       title: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.key, color: MyTheme.accent),
+          Icon(Icons.key, color: MtechColors.accent),
           Text(translate("Set Password")).paddingOnly(left: 10),
         ],
       ),

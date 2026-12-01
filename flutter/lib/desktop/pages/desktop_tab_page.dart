@@ -98,7 +98,7 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
               controller: tabController,
               showTitle: true,
               tail: Offstage(
-                offstage: bind.isIncomingOnly() || bind.isDisableSettings(),
+                offstage: true,
                 child: ActionIcon(
                   message: 'Settings',
                   icon: IconFont.menu,

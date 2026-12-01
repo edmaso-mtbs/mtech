@@ -7,6 +7,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/common/mtech_colors.dart';
+import 'package:flutter_hbb/desktop/widgets/mtech_invite_dialog.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
@@ -21,10 +23,6 @@ import '../../common/widgets/peer_tab_page.dart';
 import '../../common/widgets/autocomplete.dart';
 import '../../models/platform_model.dart';
 import '../../desktop/widgets/material_mod_popup_menu.dart' as mod_menu;
-
-// Cores da marca M-Tech
-const Color _mtechNavy = Color(0xFF1E3A6E);
-const Color _mtechRed = Color(0xFFED1C24);
 
 class OnlineStatusWidget extends StatefulWidget {
   const OnlineStatusWidget({Key? key, this.onSvcStatusChanged})
@@ -374,9 +372,9 @@ class _ConnectionPageState extends State<ConnectionPage>
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            color: selected ? _mtechNavy : Colors.transparent,
+            color: selected ? MtechColors.brandNavy : Colors.transparent,
             border: Border.all(
-                color: selected ? _mtechRed : Theme.of(context).dividerColor,
+                color: selected ? MtechColors.brandRed : Theme.of(context).dividerColor,
                 width: selected ? 2 : 1),
           ),
           child: Column(
@@ -664,7 +662,12 @@ class _ConnectionPageState extends State<ConnectionPage>
                 : const SizedBox.shrink()),
             Padding(
               padding: const EdgeInsets.only(top: 13.0),
-              child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
                 SizedBox(
                   height: 28.0,
                   child: OutlinedButton.icon(
@@ -675,7 +678,14 @@ class _ConnectionPageState extends State<ConnectionPage>
                     label: const Text('Transferir arquivos'),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(
+                  height: 28.0,
+                  child: OutlinedButton.icon(
+                    onPressed: () => showMtechInviteDialog(context),
+                    icon: const Icon(Icons.person_add_alt_1, size: 15),
+                    label: const Text('Convidar'),
+                  ),
+                ),
                 SizedBox(
                   height: 28.0,
                   child: ElevatedButton(
@@ -685,7 +695,6 @@ class _ConnectionPageState extends State<ConnectionPage>
                     child: Text(translate("Connect")),
                   ),
                 ),
-                const SizedBox(width: 8),
                 Container(
                   height: 28.0,
                   width: 28.0,
