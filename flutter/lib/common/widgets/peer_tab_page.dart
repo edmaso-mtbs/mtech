@@ -142,7 +142,9 @@ class _PeerTabPageState extends State<PeerTabPage>
         buildDefaultDragHandles: false,
         onReorder: model.reorder,
         scrollDirection: Axis.horizontal,
-        physics: NeverScrollableScrollPhysics(),
+        physics: bind.mainGetLocalOption(key: 'mtech-tab-style') == 'icon'
+            ? const NeverScrollableScrollPhysics()
+            : const ClampingScrollPhysics(),
         children: model.visibleEnabledOrderedIndexs.map((t) {
           final selected = model.currentTab == t;
           final color = selected
@@ -170,8 +172,20 @@ class _PeerTabPageState extends State<PeerTabPage>
                         decoration: (hover.value
                             ? (selected ? decoBorder : deco)
                             : (selected ? decoBorder : null)),
-                        child: Icon(model.tabIcon(t), color: color)
-                            .paddingSymmetric(horizontal: 4),
+                        child: bind.mainGetLocalOption(
+                                    key: 'mtech-tab-style') ==
+                                'icon'
+                            ? Icon(model.tabIcon(t), color: color)
+                                .paddingSymmetric(horizontal: 4)
+                            : Text(
+                                _mtechTabLabel(t),
+                                style: TextStyle(
+                                    color: color,
+                                    fontSize: 13,
+                                    fontWeight: selected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500),
+                              ).paddingSymmetric(horizontal: 6, vertical: 5),
                       ).paddingSymmetric(horizontal: 4),
                       onTap: isOptionFixed(kOptionPeerTabIndex)
                           ? null
@@ -1064,4 +1078,16 @@ class PullDownMenuEntryImpl extends StatelessWidget
   Widget build(BuildContext context) {
     return child;
   }
+}
+
+/// Nome das abas da lista de computadores (usado quando o estilo e "texto").
+String _mtechTabLabel(int index) {
+  const labels = [
+    'Sessão Recente',
+    'Favoritos',
+    'Descoberta',
+    'Lista de Endereços',
+    'Dispositivos acessíveis',
+  ];
+  return (index >= 0 && index < labels.length) ? labels[index] : '$index';
 }
