@@ -1,4 +1,5 @@
 import 'package:bot_toast/bot_toast.dart';
+import 'package:flutter_hbb/common/mtech_colors.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -423,7 +424,7 @@ class _PeerCardState extends State<_PeerCard>
         child: selected
             ? Icon(
                 Icons.check_box,
-                color: MyTheme.accent,
+                color: MtechColors.accent,
               )
             : Icon(Icons.check_box_outline_blank),
       );
@@ -458,7 +459,7 @@ class _PeerCardState extends State<_PeerCard>
       final icon = selected
           ? Icon(
               Icons.check_box,
-              color: MyTheme.accent,
+              color: MtechColors.accent,
             )
           : Icon(Icons.check_box_outline_blank);
       final checkbox = isWebDesktop
@@ -474,7 +475,7 @@ class _PeerCardState extends State<_PeerCard>
       if (last) {
         return Container(
           decoration: BoxDecoration(
-              border: Border.all(color: MyTheme.accent, width: 1)),
+              border: Border.all(color: MtechColors.accent, width: 1)),
           child: checkbox,
         ).marginOnly(right: right);
       } else {
