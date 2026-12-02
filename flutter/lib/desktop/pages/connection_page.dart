@@ -306,14 +306,14 @@ class _ConnectionPageState extends State<ConnectionPage>
           children: [
             Row(
               children: [
-                SizedBox(width: 360, child: _buildModeSelector()),
+                Expanded(child: _buildModeSelector()),
               ],
-            ).marginOnly(top: 22),
+            ).marginOnly(top: 22, right: 12),
             Row(
               children: [
-                Flexible(child: _buildRemoteIDTextField(context)),
+                Expanded(child: _buildRemoteIDTextField(context)),
               ],
-            ).marginOnly(top: 12),
+            ).marginOnly(top: 12, right: 12),
             SizedBox(height: 12),
             Divider().paddingOnly(right: 12),
             Expanded(child: PeerTabPage()),
@@ -438,7 +438,7 @@ class _ConnectionPageState extends State<ConnectionPage>
   /// Search for a peer.
   Widget _buildRemoteIDTextField(BuildContext context) {
     var w = Container(
-      width: 320 + 20 * 2,
+      width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
       decoration: BoxDecoration(
           borderRadius: const BorderRadius.all(Radius.circular(13)),
@@ -781,7 +781,6 @@ class _ConnectionPageState extends State<ConnectionPage>
         ),
       ),
     );
-    return Container(
-        constraints: const BoxConstraints(maxWidth: 600), child: w);
+    return w;
   }
 }
