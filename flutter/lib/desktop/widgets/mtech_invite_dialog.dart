@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/models/server_model.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 /// Janela "Convidar": monta uma mensagem com o ID (e a senha, quando ela
