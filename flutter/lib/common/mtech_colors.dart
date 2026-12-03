@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/mtech_glass.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 
 /// Personalizacao de cores do aplicativo.
@@ -67,7 +68,9 @@ class MtechColors {
       c.computeLuminance() > 0.5 ? Colors.black87 : Colors.white;
 
   /// Aplica as cores escolhidas sobre um tema existente.
-  static ThemeData apply(ThemeData t) {
+  static ThemeData apply(ThemeData t) => MtechGlass.applyTheme(_applyColors(t));
+
+  static ThemeData _applyColors(ThemeData t) {
     final p = primaryOverride;
     final a = accentOverride;
     if (p == null && a == null) return t;
