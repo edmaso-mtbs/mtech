@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_hbb/common/mtech_colors.dart';
+import 'package:flutter_hbb/common/mtech_glass.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_color_settings.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -420,6 +421,7 @@ class _GeneralState extends State<_General> {
         if (!isWeb) service(),
         theme(),
         peerTabStyle(),
+        visualStyle(),
         _Card(title: 'Cores do aplicativo', children: [
           const MtechColorSettings(),
         ]),
@@ -496,6 +498,29 @@ class _GeneralState extends State<_General> {
           groupValue: current,
           label: 'Follow System',
           onChanged: isOptFixed ? null : onChanged),
+    ]);
+  }
+
+  /// Escolhe entre o visual Liquid Glass e o visual classico.
+  Widget visualStyle() {
+    final current = MtechGlass.enabled ? 'glass' : 'classic';
+    onChanged(String value) async {
+      await MtechGlass.setEnabled(value == 'glass');
+      setState(() {});
+      await reloadAllWindows();
+    }
+
+    return _Card(title: 'Estilo visual', children: [
+      _Radio<String>(context,
+          value: 'glass',
+          groupValue: current,
+          label: 'Liquid Glass (vidro e movimento)',
+          onChanged: onChanged),
+      _Radio<String>(context,
+          value: 'classic',
+          groupValue: current,
+          label: 'Clássico',
+          onChanged: onChanged),
     ]);
   }
 

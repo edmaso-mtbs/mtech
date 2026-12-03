@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/common/mtech_colors.dart';
+import 'package:flutter_hbb/common/mtech_glass.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_invite_dialog.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
 import 'package:flutter_hbb/models/state_model.dart';
@@ -354,32 +355,42 @@ class _ConnectionPageState extends State<ConnectionPage>
   Widget _modeButton(String label, String sub, bool local) {
     return Obx(() {
       final selected = _localMode.value == local;
-      return InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: () => _setMode(local),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: selected ? MtechColors.brandNavy : Colors.transparent,
-            border: Border.all(
-                color: selected ? MtechColors.brandRed : Theme.of(context).dividerColor,
-                width: selected ? 2 : 1),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label,
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: selected ? Colors.white : null)),
-              const SizedBox(height: 2),
-              Text(sub,
-                  style: TextStyle(
-                      fontSize: 11,
-                      color: selected ? Colors.white70 : Colors.grey)),
-            ],
+      final glass = MtechGlass.isActive(context);
+      return MtechHoverLift(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => _setMode(local),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: selected
+                  ? MtechColors.brandNavy
+                  : (glass ? MtechGlass.surface : Colors.transparent),
+              border: Border.all(
+                  color: selected
+                      ? MtechColors.brandRed
+                      : (glass
+                          ? MtechGlass.panelBorder
+                          : Theme.of(context).dividerColor),
+                  width: selected ? 2 : 1),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: selected ? Colors.white : null)),
+                const SizedBox(height: 2),
+                Text(sub,
+                    style: TextStyle(
+                        fontSize: 11,
+                        color: selected ? Colors.white70 : Colors.grey)),
+              ],
+            ),
           ),
         ),
       );
@@ -437,12 +448,9 @@ class _ConnectionPageState extends State<ConnectionPage>
   /// UI for the remote ID TextField.
   /// Search for a peer.
   Widget _buildRemoteIDTextField(BuildContext context) {
-    var w = Container(
-      width: double.infinity,
+    var w = MtechGlassPanel(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-      decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(13)),
-          border: Border.all(color: Theme.of(context).colorScheme.background)),
+      radius: 16,
       child: Ink(
         child: Column(
           children: [
@@ -657,7 +665,8 @@ class _ConnectionPageState extends State<ConnectionPage>
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                SizedBox(
+                MtechHoverLift(
+                  child: SizedBox(
                   height: 28.0,
                   child: OutlinedButton.icon(
                     onPressed: () {
@@ -667,7 +676,9 @@ class _ConnectionPageState extends State<ConnectionPage>
                     label: const Text('Transferir arquivos'),
                   ),
                 ),
-                SizedBox(
+                ),
+                MtechHoverLift(
+                  child: SizedBox(
                   height: 28.0,
                   child: OutlinedButton.icon(
                     onPressed: () => showMtechInviteDialog(context),
@@ -675,7 +686,9 @@ class _ConnectionPageState extends State<ConnectionPage>
                     label: const Text('Convidar'),
                   ),
                 ),
-                SizedBox(
+                ),
+                MtechHoverLift(
+                  child: SizedBox(
                   height: 28.0,
                   child: ElevatedButton(
                     onPressed: () {
@@ -683,6 +696,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                     },
                     child: Text(translate("Connect")),
                   ),
+                ),
                 ),
                 Container(
                   height: 28.0,
