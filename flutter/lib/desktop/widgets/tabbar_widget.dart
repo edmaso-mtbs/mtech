@@ -781,56 +781,59 @@ class WindowActionPanelState extends State<WindowActionPanel> {
         }),
         if (widget.tail != null) widget.tail!,
         if (!kUseCompatibleUiMode)
-          Row(
-            children: [
-              if (widget.showMinimize && !isMacOS)
-                ActionIcon(
-                  message: 'Minimize',
-                  icon: IconFont.min,
-                  onTap: () {
-                    if (widget.isMainWindow) {
-                      windowManager.minimize();
-                    } else {
-                      WindowController.fromWindowId(kWindowId!).minimize();
-                    }
-                  },
-                  isClose: false,
-                ),
-              if (widget.showMaximize && !isMacOS)
-                Obx(() => ActionIcon(
-                      message: stateGlobal.isMaximized.isTrue
-                          ? 'Restore'
-                          : 'Maximize',
-                      icon: stateGlobal.isMaximized.isTrue
-                          ? IconFont.restore
-                          : IconFont.max,
-                      onTap: bind.isIncomingOnly() && isInHomePage()
-                          ? null
-                          : _toggleMaximize,
-                      isClose: false,
-                    )),
-              if (widget.showClose && !isMacOS)
-                ActionIcon(
-                  message: 'Close',
-                  icon: IconFont.close,
-                  onTap: () async {
-                    final res = await widget.onClose?.call() ?? true;
-                    if (res) {
-                      // hide for all window
-                      // note: the main window can be restored by tray icon
-                      Future.delayed(Duration.zero, () async {
-                        if (widget.isMainWindow) {
-                          await windowManager.close();
-                        } else {
-                          await WindowController.fromWindowId(kWindowId!)
-                              .close();
-                        }
-                      });
-                    }
-                  },
-                  isClose: true,
-                )
-            ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                if (widget.showMinimize && !isMacOS)
+                  _MacWindowButton(
+                    message: 'Minimize',
+                    color: const Color(0xFFFEBC2E),
+                    icon: Icons.remove,
+                    onTap: () {
+                      if (widget.isMainWindow) {
+                        windowManager.minimize();
+                      } else {
+                        WindowController.fromWindowId(kWindowId!).minimize();
+                      }
+                    },
+                  ),
+                if (widget.showMaximize && !isMacOS)
+                  Obx(() => _MacWindowButton(
+                        message: stateGlobal.isMaximized.isTrue
+                            ? 'Restore'
+                            : 'Maximize',
+                        color: const Color(0xFF28C840),
+                        icon: stateGlobal.isMaximized.isTrue
+                            ? Icons.fullscreen_exit
+                            : Icons.add,
+                        onTap: bind.isIncomingOnly() && isInHomePage()
+                            ? null
+                            : _toggleMaximize,
+                      )),
+                if (widget.showClose && !isMacOS)
+                  _MacWindowButton(
+                    message: 'Close',
+                    color: const Color(0xFFFF5F57),
+                    icon: Icons.close,
+                    onTap: () async {
+                      final res = await widget.onClose?.call() ?? true;
+                      if (res) {
+                        // hide for all window
+                        // note: the main window can be restored by tray icon
+                        Future.delayed(Duration.zero, () async {
+                          if (widget.isMainWindow) {
+                            await windowManager.close();
+                          } else {
+                            await WindowController.fromWindowId(kWindowId!)
+                                .close();
+                          }
+                        });
+                      }
+                    },
+                  ),
+              ],
+            ),
           ),
       ],
     );
@@ -1551,5 +1554,65 @@ class TabbarTheme extends ThemeExtension<TabbarTheme> {
 
   static color(BuildContext context) {
     return Theme.of(context).extension<ColorThemeExtension>()!;
+  }
+}
+
+/// Botao redondo colorido da janela, no estilo do macOS.
+/// O simbolo aparece ao passar o mouse.
+class _MacWindowButton extends StatefulWidget {
+  final String message;
+  final Color color;
+  final IconData icon;
+  final GestureTapCallback? onTap;
+
+  const _MacWindowButton(
+      {Key? key,
+      required this.message,
+      required this.color,
+      required this.icon,
+      this.onTap})
+      : super(key: key);
+
+  @override
+  State<_MacWindowButton> createState() => _MacWindowButtonState();
+}
+
+class _MacWindowButtonState extends State<_MacWindowButton> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.onTap != null;
+    return Tooltip(
+      message: translate(widget.message),
+      waitDuration: const Duration(seconds: 1),
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: SizedBox(
+            width: 28,
+            height: _kTabBarHeight - 1,
+            child: Center(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                width: _hover && enabled ? 16 : 14,
+                height: _hover && enabled ? 16 : 14,
+                decoration: BoxDecoration(
+                  color: enabled ? widget.color : Colors.grey.shade600,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.black26, width: 0.5),
+                ),
+                child: _hover && enabled
+                    ? Icon(widget.icon, size: 10, color: Colors.black54)
+                    : null,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
