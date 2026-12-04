@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/mtech_colors.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 
@@ -15,7 +16,11 @@ import 'package:flutter_hbb/models/platform_model.dart';
 /// direto por IP e libera o programa no Firewall do Windows (uma unica
 /// janela de permissao do Windows).
 class MtechNetworkPanel extends StatefulWidget {
-  const MtechNetworkPanel({Key? key}) : super(key: key);
+  final EdgeInsetsGeometry margin;
+  const MtechNetworkPanel(
+      {Key? key,
+      this.margin = const EdgeInsets.only(left: 20, right: 11, top: 14, bottom: 6)})
+      : super(key: key);
 
   @override
   State<MtechNetworkPanel> createState() => _MtechNetworkPanelState();
@@ -28,7 +33,6 @@ class _LocalAddr {
 }
 
 class _MtechNetworkPanelState extends State<MtechNetworkPanel> {
-  static const Color _mtechRed = Color(0xFFED1C24);
   static const String _ruleName = 'Suporte M-Tech (rede local)';
 
   // A consulta automatica do IP publico acontece uma vez por abertura do app.
@@ -286,7 +290,7 @@ class _MtechNetworkPanelState extends State<MtechNetworkPanel> {
           style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: _lanReady ? Colors.green : _mtechRed)),
+              color: _lanReady ? Colors.green : MtechColors.brandRed)),
       if (!_lanReady)
         Padding(
           padding: const EdgeInsets.only(top: 2),
@@ -325,10 +329,10 @@ class _MtechNetworkPanelState extends State<MtechNetworkPanel> {
       }
     }
     return Container(
-      margin: const EdgeInsets.only(left: 20, right: 11, top: 14, bottom: 6),
+      margin: widget.margin,
       padding: const EdgeInsets.only(left: 10),
-      decoration: const BoxDecoration(
-        border: Border(left: BorderSide(color: _mtechRed, width: 2)),
+      decoration: BoxDecoration(
+        border: Border(left: BorderSide(color: MtechColors.brandRed, width: 2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,7 +347,7 @@ class _MtechNetworkPanelState extends State<MtechNetworkPanel> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(_error,
-                  style: const TextStyle(fontSize: 11, color: _mtechRed)),
+                  style: TextStyle(fontSize: 11, color: MtechColors.brandRed)),
             ),
           Align(
             alignment: Alignment.centerLeft,

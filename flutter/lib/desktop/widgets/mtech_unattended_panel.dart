@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
+import 'package:flutter_hbb/common/mtech_colors.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
@@ -12,16 +13,17 @@ import 'package:provider/provider.dart';
 /// alguem precise clicar em "Aceitar" (aprovacao = senha, senha permanente).
 /// Desligado: cada conexao precisa ser aceita manualmente no computador.
 class MtechUnattendedPanel extends StatefulWidget {
-  const MtechUnattendedPanel({Key? key}) : super(key: key);
+  final EdgeInsetsGeometry margin;
+  const MtechUnattendedPanel(
+      {Key? key,
+      this.margin = const EdgeInsets.only(left: 20, right: 11, top: 8, bottom: 6)})
+      : super(key: key);
 
   @override
   State<MtechUnattendedPanel> createState() => _MtechUnattendedPanelState();
 }
 
 class _MtechUnattendedPanelState extends State<MtechUnattendedPanel> {
-  static const Color _mtechNavy = Color(0xFF1E3A6E);
-  static const Color _mtechRed = Color(0xFFED1C24);
-
   bool _busy = false;
   String _msg = '';
 
@@ -86,10 +88,10 @@ class _MtechUnattendedPanelState extends State<MtechUnattendedPanel> {
       child: Consumer<ServerModel>(builder: (context, model, child) {
         final on = _isOn(model);
         return Container(
-          margin: const EdgeInsets.only(left: 20, right: 11, top: 8, bottom: 6),
+          margin: widget.margin,
           padding: const EdgeInsets.only(left: 10),
-          decoration: const BoxDecoration(
-            border: Border(left: BorderSide(color: _mtechRed, width: 2)),
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: MtechColors.brandRed, width: 2)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +109,7 @@ class _MtechUnattendedPanelState extends State<MtechUnattendedPanel> {
                       value: on,
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       activeColor: Colors.white,
-                      activeTrackColor: _mtechNavy,
+                      activeTrackColor: MtechColors.brandNavy,
                       onChanged: _busy ? null : (v) => _toggle(model, v),
                     ),
                   ),
@@ -122,7 +124,7 @@ class _MtechUnattendedPanelState extends State<MtechUnattendedPanel> {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(_msg,
-                      style: const TextStyle(fontSize: 11, color: _mtechRed)),
+                      style: TextStyle(fontSize: 11, color: MtechColors.brandRed)),
                 ),
             ],
           ),
