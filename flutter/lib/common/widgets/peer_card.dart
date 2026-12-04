@@ -1,5 +1,6 @@
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter_hbb/common/mtech_colors.dart';
+import 'package:flutter_hbb/common/mtech_glass.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -303,75 +304,117 @@ class _PeerCardState extends State<_PeerCard>
               children: [
                 Expanded(
                   child: Container(
-                    color: str2color('${peer.id}${peer.platform}', 0x7f),
-                    child: Row(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: _mtechThumbColors(peer),
+                      ),
+                    ),
+                    child: Stack(
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(6),
-                                child:
-                                    getPlatformImage(peer.platform, size: 60),
-                              ),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Tooltip(
-                                      message: name,
-                                      waitDuration: const Duration(seconds: 1),
-                                      child: Text(
-                                        name,
-                                        style: const TextStyle(
-                                            color: Colors.white70,
-                                            fontSize: 12),
-                                        textAlign: TextAlign.center,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (_showNote(peer))
-                                Row(
-                                  children: [
-                                    Expanded(
-                                        child: Tooltip(
-                                      message: peer.note,
-                                      waitDuration: const Duration(seconds: 1),
-                                      child: Text(
-                                        peer.note,
-                                        style: const TextStyle(
-                                            color: Colors.white38,
-                                            fontSize: 10),
-                                        textAlign: TextAlign.center,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ))
-                                  ],
-                                ),
-                            ],
-                          ).paddingOnly(top: 4.0, left: 4.0, right: 4.0),
+                        Center(
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.16),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                  color: Colors.white.withOpacity(0.28)),
+                            ),
+                            child: getPlatformImage(peer.platform, size: 44),
+                          ),
                         ),
+                        if (peer.tags.isNotEmpty)
+                          Positioned(
+                            left: 8,
+                            top: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.38),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(peer.tags.first.toString(),
+                                  style: const TextStyle(
+                                      fontSize: 11, color: Colors.white)),
+                            ),
+                          ),
+                        if (widget.tab == PeerTabIndex.fav)
+                          const Positioned(
+                            right: 8,
+                            top: 8,
+                            child: Icon(Icons.star,
+                                size: 16, color: Color(0xFFFFD24A)),
+                          ),
                       ],
                     ),
                   ),
                 ),
                 Container(
                   color: Theme.of(context).colorScheme.background,
+                  padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                          child: Row(children: [
-                        getOnline(8, peer.online),
-                        Expanded(
-                            child: _mtechPeerTitle(context, peer)),
-                      ]).paddingSymmetric(vertical: 8)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Tooltip(
+                              message: name,
+                              waitDuration: const Duration(seconds: 1),
+                              child: Text(
+                                peer.alias.isNotEmpty
+                                    ? peer.alias
+                                    : (name.isNotEmpty
+                                        ? name
+                                        : formatID(peer.id)),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 14, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            Text(
+                              formatID(peer.id),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 11, color: Colors.grey),
+                            ),
+                            if (_showNote(peer))
+                              Text(
+                                peer.note,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 10, color: Colors.grey),
+                              ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: (peer.online ? Colors.green : Colors.grey)
+                              .withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          peer.online ? 'Online' : 'Offline',
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: peer.online
+                                  ? const Color(0xFF27C26A)
+                                  : Colors.grey),
+                        ),
+                      ),
                       checkBoxOrActionMoreLandscape(peer, isTile: false),
                     ],
-                  ).paddingSymmetric(horizontal: 12.0),
+                  ),
                 )
               ],
             ),
@@ -383,7 +426,9 @@ class _PeerCardState extends State<_PeerCard>
     final colors = _frontN(peer.tags, 25)
         .map((e) => gFFI.abModel.getCurrentAbTagColor(e))
         .toList();
-    return Tooltip(
+    return MtechHoverLift(
+        scale: 1.03,
+        child: Tooltip(
       message: peer.tags.isNotEmpty
           ? '${translate('Tags')}: ${peer.tags.join(', ')}'
           : '',
@@ -404,7 +449,7 @@ class _PeerCardState extends State<_PeerCard>
             ),
           )
       ]),
-    );
+    ));
   }
 
   List _frontN<T>(List list, int n) {
@@ -1628,4 +1673,17 @@ Widget _mtechPeerTitle(BuildContext context, Peer peer) {
     overflow: TextOverflow.ellipsis,
     style: style,
   );
+}
+
+/// Cores do degrade da miniatura: usa a cor do grupo (tag) quando existe.
+List<Color> _mtechThumbColors(Peer peer) {
+  final Color base = peer.tags.isNotEmpty
+      ? gFFI.abModel.getCurrentAbTagColor(peer.tags.first)
+      : str2color('${peer.id}${peer.platform}', 0xFF);
+  final hsl = HSLColor.fromColor(base);
+  final other = hsl
+      .withHue((hsl.hue + 40) % 360)
+      .withLightness((hsl.lightness * 0.8).clamp(0.2, 0.7).toDouble())
+      .toColor();
+  return [base.withOpacity(0.95), other];
 }
