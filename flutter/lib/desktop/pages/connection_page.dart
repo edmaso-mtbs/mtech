@@ -9,7 +9,7 @@ import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/common/mtech_colors.dart';
 import 'package:flutter_hbb/common/mtech_glass.dart';
-import 'package:flutter_hbb/desktop/widgets/mtech_device_card.dart';
+import 'package:flutter_hbb/desktop/widgets/mtech_invite_dialog.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
@@ -208,6 +208,7 @@ class _ConnectionPageState extends State<ConnectionPage>
   Iterable<Peer> _autocompleteOpts = [];
 
   final _menuOpen = false.obs;
+  final ScrollController _pageScroll = ScrollController();
 
   /// false = Conexao Remota (por ID), true = Conexao Local (por IP).
   final _localMode = false.obs;
@@ -235,6 +236,7 @@ class _ConnectionPageState extends State<ConnectionPage>
   @override
   void dispose() {
     _idController.dispose();
+    _pageScroll.dispose();
     windowManager.removeListener(this);
     _allPeersLoader.clear();
     _idFocusNode.removeListener(onFocusChanged);
@@ -303,29 +305,37 @@ class _ConnectionPageState extends State<ConnectionPage>
     return Column(
       children: [
         Expanded(
-            child: Column(
-          children: [
-            if (!bind.isOutgoingOnly())
-              Row(
-                children: [
-                  const Expanded(child: MtechDeviceCard()),
-                ],
-              ).marginOnly(top: 16, right: 12),
-            Row(
-              children: [
-                Expanded(child: _buildModeSelector()),
-              ],
-            ).marginOnly(top: 12, right: 12),
-            Row(
-              children: [
-                Expanded(child: _buildRemoteIDTextField(context)),
-              ],
-            ).marginOnly(top: 12, right: 12),
-            SizedBox(height: 12),
-            Divider().paddingOnly(right: 12),
-            Expanded(child: PeerTabPage()),
-          ],
-        ).paddingOnly(left: 12.0)),
+          // Area rolavel: acompanha o tamanho da janela (maximizar, minimizar
+          // ou redimensionar). A lista de computadores ocupa o espaco que
+          // sobra, com altura minima; abaixo disso a pagina rola.
+          child: LayoutBuilder(builder: (context, constraints) {
+            final listHeight = max(380.0, constraints.maxHeight - 310.0);
+            return Scrollbar(
+              controller: _pageScroll,
+              thumbVisibility: true,
+              child: SingleChildScrollView(
+                controller: _pageScroll,
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: _buildModeSelector()),
+                      ],
+                    ).marginOnly(top: 16, right: 12),
+                    Row(
+                      children: [
+                        Expanded(child: _buildRemoteIDTextField(context)),
+                      ],
+                    ).marginOnly(top: 12, right: 12),
+                    SizedBox(height: 12),
+                    Divider().paddingOnly(right: 12),
+                    SizedBox(height: listHeight, child: PeerTabPage()),
+                  ],
+                ).paddingOnly(left: 12.0, right: 6.0),
+              ),
+            );
+          }),
+        ),
         if (!isOutgoingOnly) const Divider(height: 1),
         if (!isOutgoingOnly) OnlineStatusWidget()
       ],
@@ -682,6 +692,16 @@ class _ConnectionPageState extends State<ConnectionPage>
                     label: const Text('Transferir arquivos'),
                   ),
                 ),
+                ),
+                MtechHoverLift(
+                  child: SizedBox(
+                    height: 28.0,
+                    child: OutlinedButton.icon(
+                      onPressed: () => showMtechInviteDialog(context),
+                      icon: const Icon(Icons.person_add_alt_1, size: 15),
+                      label: const Text('Convidar'),
+                    ),
+                  ),
                 ),
                                 MtechHoverLift(
                   child: SizedBox(
