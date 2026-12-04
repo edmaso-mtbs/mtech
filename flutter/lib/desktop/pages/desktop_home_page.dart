@@ -14,6 +14,7 @@ import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
 import 'package:flutter_hbb/common/mtech_colors.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_network_panel.dart';
+import 'package:flutter_hbb/desktop/widgets/mtech_sidebar.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_unattended_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
@@ -104,15 +105,18 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                   color: Colors.grey)),
         ),
       ),
-      Align(
-        alignment: Alignment.center,
-        child: loadLogo(),
-      ),
-      buildTip(context),
-      if (!isOutgoingOnly) buildIDBoard(context),
-      if (!isOutgoingOnly) buildPasswordBoard(context),
-      if (!isOutgoingOnly) const MtechNetworkPanel(),
-      if (!isOutgoingOnly) const MtechUnattendedPanel(),
+      if (isIncomingOnly) ...[
+        Align(
+          alignment: Alignment.center,
+          child: loadLogo(),
+        ),
+        buildTip(context),
+        if (!isOutgoingOnly) buildIDBoard(context),
+        if (!isOutgoingOnly) buildPasswordBoard(context),
+        if (!isOutgoingOnly) const MtechNetworkPanel(),
+        if (!isOutgoingOnly) const MtechUnattendedPanel(),
+      ] else
+        const MtechSidebar(),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),

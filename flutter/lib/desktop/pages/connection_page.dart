@@ -9,7 +9,7 @@ import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/common/mtech_colors.dart';
 import 'package:flutter_hbb/common/mtech_glass.dart';
-import 'package:flutter_hbb/desktop/widgets/mtech_invite_dialog.dart';
+import 'package:flutter_hbb/desktop/widgets/mtech_device_card.dart';
 import 'package:flutter_hbb/desktop/widgets/popup_menu.dart';
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:get/get.dart';
@@ -305,11 +305,17 @@ class _ConnectionPageState extends State<ConnectionPage>
         Expanded(
             child: Column(
           children: [
+            if (!bind.isOutgoingOnly())
+              Row(
+                children: [
+                  const Expanded(child: MtechDeviceCard()),
+                ],
+              ).marginOnly(top: 16, right: 12),
             Row(
               children: [
                 Expanded(child: _buildModeSelector()),
               ],
-            ).marginOnly(top: 22, right: 12),
+            ).marginOnly(top: 12, right: 12),
             Row(
               children: [
                 Expanded(child: _buildRemoteIDTextField(context)),
@@ -677,17 +683,7 @@ class _ConnectionPageState extends State<ConnectionPage>
                   ),
                 ),
                 ),
-                MtechHoverLift(
-                  child: SizedBox(
-                  height: 28.0,
-                  child: OutlinedButton.icon(
-                    onPressed: () => showMtechInviteDialog(context),
-                    icon: const Icon(Icons.person_add_alt_1, size: 15),
-                    label: const Text('Convidar'),
-                  ),
-                ),
-                ),
-                MtechHoverLift(
+                                MtechHoverLift(
                   child: SizedBox(
                   height: 28.0,
                   child: ElevatedButton(
