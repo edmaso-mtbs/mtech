@@ -13,6 +13,7 @@ import 'package:flutter_hbb/desktop/pages/connection_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
 import 'package:flutter_hbb/common/mtech_colors.dart';
+import 'package:flutter_hbb/common/mtech_glass.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_network_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_unattended_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
@@ -278,6 +279,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                         readOnly: true,
                         decoration: InputDecoration(
                           border: InputBorder.none,
+                          filled: !MtechGlass.isActive(context),
                           contentPadding: EdgeInsets.only(top: 10, bottom: 10),
                         ),
                         style: TextStyle(
@@ -375,6 +377,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             readOnly: true,
                             decoration: InputDecoration(
                               border: InputBorder.none,
+                              filled: !MtechGlass.isActive(context),
                               contentPadding:
                                   EdgeInsets.only(top: 14, bottom: 10),
                             ),
