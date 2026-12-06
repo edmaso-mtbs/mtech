@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/mtech_colors.dart';
+import 'package:flutter_hbb/common/mtech_palettes.dart';
 import 'package:get/get.dart';
 
 /// Cartao "Cores do aplicativo" das configuracoes: Original, Cores da M-Tech,
@@ -73,6 +74,88 @@ class _MtechColorSettingsState extends State<MtechColorSettings> {
       _error = '';
     });
     await MtechColors.reload();
+  }
+
+  Future<void> _applyPreset(MtechPalette p) async {
+    await MtechColors.setBackground(p.id);
+    await MtechColors.setCustom(p.primary, p.accent);
+    setState(() {
+      _mode = 'custom';
+      _primary = p.primary;
+      _accent = p.accent;
+      _primaryHex.text = MtechColors.toHex(p.primary);
+      _accentHex.text = MtechColors.toHex(p.accent);
+    });
+    await MtechColors.reload();
+  }
+
+  Future<void> _applyBg(String id) async {
+    await MtechColors.setBackground(id);
+    setState(() {});
+    await MtechColors.reload();
+  }
+
+  Widget _gradDot(List<Color> colors, bool selected, String tip,
+      VoidCallback onTap) {
+    return Tooltip(
+      message: tip,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: colors),
+            border: Border.all(
+                color: selected ? Colors.white : Colors.white24,
+                width: selected ? 3 : 1),
+          ),
+          child: selected
+              ? const Icon(Icons.check, size: 16, color: Colors.white)
+              : null,
+        ),
+      ),
+    );
+  }
+
+  Widget _presetsSection() {
+    final bg = MtechColors.backgroundId;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 16),
+        const Text('Temas prontos',
+            style: TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: MtechPalettes.all
+              .map((p) => _gradDot([p.primary, p.accent], bg == p.id && _mode == 'custom',
+                  p.name, () => _applyPreset(p)))
+              .toList(),
+        ),
+        const SizedBox(height: 16),
+        const Text('Fundo do aplicativo',
+            style: TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            _gradDot(const [Color(0xFF0A1024), Color(0xFF1A1142)], bg.isEmpty,
+                'Padrão', () => _applyBg('')),
+            ...MtechPalettes.all.map((p) => _gradDot(
+                [p.dark[0], p.dark[2]], bg == p.id, p.name, () => _applyBg(p.id))),
+          ],
+        ),
+      ],
+    );
   }
 
   Future<void> _applyCustom() async {
@@ -183,6 +266,7 @@ class _MtechColorSettingsState extends State<MtechColorSettings> {
             chip('Personalizada', 'custom'),
           ],
         ),
+        _presetsSection(),
         if (_mode == 'custom') ...[
           const SizedBox(height: 16),
           _swatchRow('Cor principal (botões)', true),
