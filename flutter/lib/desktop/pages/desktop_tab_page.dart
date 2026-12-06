@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/mtech_glass.dart';
+import 'package:flutter_hbb/common/mtech_layout.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_title_tail.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_home_page.dart';
@@ -93,7 +94,8 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tabWidget = Container(
+    final tabWidget = MtechZoom(
+        child: Container(
         child: MtechGlassBackground(
             child: Scaffold(
             backgroundColor: MtechGlass.isActive(context)
@@ -103,7 +105,7 @@ class _DesktopTabPageState extends State<DesktopTabPage> {
               controller: tabController,
               showTitle: true,
               tail: const MtechTitleTail(),
-            ))));
+            )))));
     return isMacOS || kUseCompatibleUiMode
         ? tabWidget
         : Obx(

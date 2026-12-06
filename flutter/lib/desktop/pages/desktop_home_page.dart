@@ -14,6 +14,7 @@ import 'package:flutter_hbb/desktop/pages/desktop_setting_page.dart';
 import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
 import 'package:flutter_hbb/common/mtech_colors.dart';
 import 'package:flutter_hbb/common/mtech_glass.dart';
+import 'package:flutter_hbb/common/mtech_layout.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_network_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_unattended_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
@@ -78,7 +79,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildLeftPane(context),
-        if (!isIncomingOnly) const VerticalDivider(width: 1),
+        if (!isIncomingOnly)
+          (MtechLayout.editEnabled
+              ? _buildSplitter()
+              : const VerticalDivider(width: 1)),
         if (!isIncomingOnly) Expanded(child: buildRightPane(context)),
       ],
     ));
@@ -87,6 +91,32 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   Widget _buildBlock({required Widget child}) {
     return buildRemoteBlock(
         block: _block, mask: true, use: canBeBlocked, child: child);
+  }
+
+  /// Divisor arrastavel entre a barra lateral e a area principal.
+  Widget _buildSplitter() {
+    return MouseRegion(
+      cursor: SystemMouseCursors.resizeColumn,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onHorizontalDragUpdate: (d) =>
+            setState(() => MtechLayout.setLeftWidthTemp(MtechLayout.leftWidth + d.delta.dx)),
+        onHorizontalDragEnd: (_) => MtechLayout.saveLeftWidth(),
+        child: SizedBox(
+          width: 12,
+          child: Center(
+            child: Container(
+              width: 4,
+              height: 56,
+              decoration: BoxDecoration(
+                color: Colors.grey.withOpacity(0.7),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget buildLeftPane(BuildContext context) {
@@ -151,7 +181,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 300.0 : 250.0,
+        width: isIncomingOnly ? 300.0 : MtechLayout.leftWidth,
         color: Theme.of(context).colorScheme.background,
         child: Stack(
           children: [

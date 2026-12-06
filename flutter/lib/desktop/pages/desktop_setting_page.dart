@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_hbb/common/mtech_colors.dart';
 import 'package:flutter_hbb/common/mtech_glass.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_color_settings.dart';
+import 'package:flutter_hbb/desktop/widgets/mtech_layout_settings.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -424,6 +425,9 @@ class _GeneralState extends State<_General> {
         visualStyle(),
         _Card(title: 'Cores do aplicativo', children: [
           const MtechColorSettings(),
+        ]),
+        _Card(title: 'Tamanho e layout', children: [
+          const MtechLayoutSettings(),
         ]),
         _Card(title: 'Language', children: [language()]),
         if (!isWeb) hwcodec(),
