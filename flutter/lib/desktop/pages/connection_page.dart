@@ -84,9 +84,7 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
     setupServerWidget() => Flexible(
           child: Offstage(
-            offstage: !(!_svcStopped.value &&
-                stateGlobal.svcStatus.value == SvcStatus.ready &&
-                _svcIsUsingPublicServer.value),
+            offstage: true,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -148,6 +146,26 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
 
   _buildConnStatusMsg() {
     widget.onSvcStatusChanged?.call();
+    if (!_svcStopped.value &&
+        stateGlobal.svcStatus.value == SvcStatus.ready) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+              _svcIsUsingPublicServer.value
+                  ? 'Servidor Público'
+                  : 'Servidor M-Tech',
+              style: TextStyle(fontSize: em)),
+          Text('  |  ', style: TextStyle(fontSize: em)),
+          InkWell(
+            onTap: () => launchUrlString('https://www.mtbs.com.br'),
+            child: Text('www.mtbs.com.br',
+                style: TextStyle(
+                    fontSize: em, decoration: TextDecoration.underline)),
+          ),
+        ],
+      );
+    }
     return Text(
       _svcStopped.value
           ? translate("Service is not running")
@@ -359,11 +377,15 @@ class _ConnectionPageState extends State<ConnectionPage>
   Widget _buildModeSelector() {
     return Row(
       children: [
-        Expanded(
-            child: _modeButton('Conexão Remota', 'Pela internet, usando o ID', false)),
-        const SizedBox(width: 10),
-        Expanded(
-            child: _modeButton('Conexão Local', 'Na mesma rede, usando o IP', true)),
+        SizedBox(
+            width: 190,
+            child: _modeButton(
+                'Conexão Remota', 'Pela internet, usando o ID', false)),
+        const SizedBox(width: 8),
+        SizedBox(
+            width: 190,
+            child: _modeButton(
+                'Conexão Local', 'Na mesma rede, usando o IP', true)),
       ],
     );
   }
@@ -378,17 +400,17 @@ class _ConnectionPageState extends State<ConnectionPage>
           onTap: () => _setMode(local),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10),
               color: selected
                   ? MtechColors.brandNavy
-                  : (glass ? MtechGlass.surface : Colors.transparent),
+                  : (glass ? MtechGlass.surfaceOf(context) : Colors.transparent),
               border: Border.all(
                   color: selected
                       ? MtechColors.brandRed
                       : (glass
-                          ? MtechGlass.panelBorder
+                          ? MtechGlass.borderOf(context)
                           : Theme.of(context).dividerColor),
                   width: selected ? 2 : 1),
             ),
@@ -397,13 +419,13 @@ class _ConnectionPageState extends State<ConnectionPage>
               children: [
                 Text(label,
                     style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 13,
                         fontWeight: FontWeight.w800,
                         color: selected ? Colors.white : null)),
-                const SizedBox(height: 2),
+                const SizedBox(height: 1),
                 Text(sub,
                     style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 10,
                         color: selected ? Colors.white70 : Colors.grey)),
               ],
             ),
