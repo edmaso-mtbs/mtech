@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/common/mtech_palettes.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 
 /// Visual "Liquid Glass": fundo em degrade, paineis translucidos com
@@ -82,6 +83,17 @@ class MtechGlassBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!MtechGlass.isActive(context)) return child;
     final dark = MtechGlass.isDark(context);
+    final pal = MtechPalettes.byId(bind.mainGetLocalOption(key: 'mtech-bg'));
+    final List<Color> grad = pal != null
+        ? (dark ? pal.dark : pal.light)
+        : (dark
+            ? const [Color(0xFF0A1024), Color(0xFF101A3C), Color(0xFF1A1142)]
+            : const [Color(0xFFE6EFFF), Color(0xFFF1ECFF), Color(0xFFFFE9F2)]);
+    final List<Color> glow = pal != null
+        ? (dark ? pal.darkGlow : pal.lightGlow)
+        : (dark
+            ? const [Color(0x663B82F6), Color(0x668B5CF6)]
+            : const [Color(0x6660A5FA), Color(0x66F0ABFC)]);
     return Stack(
       children: [
         Positioned.fill(
@@ -90,31 +102,13 @@ class MtechGlassBackground extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: dark
-                    ? const [
-                        Color(0xFF0A1024),
-                        Color(0xFF101A3C),
-                        Color(0xFF1A1142),
-                      ]
-                    : const [
-                        Color(0xFFE6EFFF),
-                        Color(0xFFF1ECFF),
-                        Color(0xFFFFE9F2),
-                      ],
+                colors: grad,
               ),
             ),
           ),
         ),
-        Positioned(
-            left: -140,
-            top: -140,
-            child: _Glow(
-                dark ? const Color(0x663B82F6) : const Color(0x6660A5FA), 560)),
-        Positioned(
-            right: -160,
-            bottom: -180,
-            child: _Glow(
-                dark ? const Color(0x668B5CF6) : const Color(0x66F0ABFC), 640)),
+        Positioned(left: -140, top: -140, child: _Glow(glow[0], 560)),
+        Positioned(right: -160, bottom: -180, child: _Glow(glow[1], 640)),
         Positioned.fill(child: child),
       ],
     );

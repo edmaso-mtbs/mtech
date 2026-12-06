@@ -103,6 +103,15 @@ class MtechColors {
     return out;
   }
 
+  static const String _kBg = 'mtech-bg';
+
+  /// Fundo do aplicativo ('' = padrao).
+  static String get backgroundId => bind.mainGetLocalOption(key: _kBg);
+
+  static Future<void> setBackground(String id) async {
+    await bind.mainSetLocalOption(key: _kBg, value: id);
+  }
+
   static Future<void> setMode(String m) async {
     await bind.mainSetLocalOption(key: _kMode, value: m == 'original' ? '' : m);
   }
@@ -118,6 +127,7 @@ class MtechColors {
     await bind.mainSetLocalOption(key: _kMode, value: '');
     await bind.mainSetLocalOption(key: _kPrimary, value: '');
     await bind.mainSetLocalOption(key: _kAccent, value: '');
+    await bind.mainSetLocalOption(key: _kBg, value: '');
   }
 
   /// Redesenha todas as janelas com as cores novas.
