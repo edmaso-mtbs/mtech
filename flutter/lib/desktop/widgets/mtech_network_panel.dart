@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/mtech_colors.dart';
+import 'package:flutter_hbb/common/mtech_glass.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 
@@ -328,12 +329,7 @@ class _MtechNetworkPanelState extends State<MtechNetworkPanel> {
             copy: true));
       }
     }
-    return Container(
-      margin: widget.margin,
-      padding: const EdgeInsets.only(left: 10),
-      decoration: BoxDecoration(
-        border: Border(left: BorderSide(color: MtechColors.brandRed, width: 2)),
-      ),
+    return MtechSideCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
