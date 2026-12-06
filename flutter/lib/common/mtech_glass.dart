@@ -24,15 +24,31 @@ class MtechGlass {
   static const Color panelBorder = Color(0x33FFFFFF);
   static const Color surface = Color(0x14FFFFFF);
 
-  static bool isActive(BuildContext context) =>
-      enabled && Theme.of(context).brightness == Brightness.dark;
+  // Versao clara (estilo macOS): vidro branco translucido.
+  static const Color lightTop = Color(0xC8FFFFFF);
+  static const Color lightBottom = Color(0x80FFFFFF);
+  static const Color lightBorder = Color(0xE6FFFFFF);
+  static const Color lightSurface = Color(0x80FFFFFF);
 
-  /// Deixa as superficies do tema escuro translucidas.
+  static bool isActive(BuildContext context) => enabled;
+
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color surfaceOf(BuildContext context) =>
+      isDark(context) ? surface : lightSurface;
+
+  static Color borderOf(BuildContext context) =>
+      isDark(context) ? panelBorder : lightBorder;
+
+  /// Deixa as superficies dos temas translucidas.
   static ThemeData applyTheme(ThemeData t) {
-    if (!enabled || t.brightness != Brightness.dark) return t;
+    if (!enabled) return t;
+    final dark = t.brightness == Brightness.dark;
     return t.copyWith(
       scaffoldBackgroundColor: Colors.transparent,
-      colorScheme: t.colorScheme.copyWith(background: surface),
+      colorScheme: t.colorScheme
+          .copyWith(background: dark ? surface : const Color(0x73FFFFFF)),
     );
   }
 }
@@ -65,25 +81,40 @@ class MtechGlassBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!MtechGlass.isActive(context)) return child;
+    final dark = MtechGlass.isDark(context);
     return Stack(
       children: [
-        const Positioned.fill(
+        Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF0A1024),
-                  Color(0xFF101A3C),
-                  Color(0xFF1A1142),
-                ],
+                colors: dark
+                    ? const [
+                        Color(0xFF0A1024),
+                        Color(0xFF101A3C),
+                        Color(0xFF1A1142),
+                      ]
+                    : const [
+                        Color(0xFFE6EFFF),
+                        Color(0xFFF1ECFF),
+                        Color(0xFFFFE9F2),
+                      ],
               ),
             ),
           ),
         ),
-        const Positioned(left: -140, top: -140, child: _Glow(Color(0x663B82F6), 560)),
-        const Positioned(right: -160, bottom: -180, child: _Glow(Color(0x668B5CF6), 640)),
+        Positioned(
+            left: -140,
+            top: -140,
+            child: _Glow(
+                dark ? const Color(0x663B82F6) : const Color(0x6660A5FA), 560)),
+        Positioned(
+            right: -160,
+            bottom: -180,
+            child: _Glow(
+                dark ? const Color(0x668B5CF6) : const Color(0x66F0ABFC), 640)),
         Positioned.fill(child: child),
       ],
     );
@@ -115,6 +146,7 @@ class MtechGlassPanel extends StatelessWidget {
         child: child,
       );
     }
+    final dark = MtechGlass.isDark(context);
     return ClipRRect(
       borderRadius: r,
       child: BackdropFilter(
@@ -123,14 +155,21 @@ class MtechGlassPanel extends StatelessWidget {
           padding: padding,
           decoration: BoxDecoration(
             borderRadius: r,
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [MtechGlass.panelTop, MtechGlass.panelBottom],
+              colors: dark
+                  ? const [MtechGlass.panelTop, MtechGlass.panelBottom]
+                  : const [MtechGlass.lightTop, MtechGlass.lightBottom],
             ),
-            border: Border.all(color: MtechGlass.panelBorder),
-            boxShadow: const [
-              BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, 8)),
+            border: Border.all(color: MtechGlass.borderOf(context)),
+            boxShadow: [
+              BoxShadow(
+                  color: dark
+                      ? const Color(0x33000000)
+                      : const Color(0x261E3A6E),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8)),
             ],
           ),
           child: child,
@@ -165,6 +204,24 @@ class _MtechHoverLiftState extends State<MtechHoverLift> {
         duration: const Duration(milliseconds: 140),
         curve: Curves.easeOut,
         child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Cartao de vidro da coluna esquerda (ID, senha, acesso e rede).
+class MtechSideCard extends StatelessWidget {
+  final Widget child;
+  const MtechSideCard({Key? key, required this.child}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 5, 12, 5),
+      child: MtechGlassPanel(
+        padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+        radius: 14,
+        child: child,
       ),
     );
   }
