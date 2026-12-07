@@ -220,3 +220,33 @@ class MtechSideCard extends StatelessWidget {
     );
   }
 }
+
+/// Moldura do aviso "Por que instalar?": cartao de vidro no visual
+/// Liquid Glass; no Classico, a faixa em degrade de antes.
+class MtechInstallShell extends StatelessWidget {
+  final Widget child;
+  final Color start;
+  final Color end;
+  const MtechInstallShell(
+      {Key? key, required this.child, required this.start, required this.end})
+      : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    if (MtechGlass.isActive(context)) {
+      return MtechGlassPanel(
+          padding: const EdgeInsets.all(16), radius: 14, child: child);
+    }
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [start, end],
+        ),
+      ),
+      padding: const EdgeInsets.all(20),
+      child: child,
+    );
+  }
+}
