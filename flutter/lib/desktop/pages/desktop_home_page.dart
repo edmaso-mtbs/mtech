@@ -51,6 +51,11 @@ class _DesktopHomePageState extends State<DesktopHomePage>
   final _leftPaneScrollController = ScrollController();
   // Cartao "Por que instalar?": comeca recolhido.
   final RxBool _installTipOpen = false.obs;
+
+  /// Cor do texto do cartao de instalacao: segue o tema no vidro.
+  Color get _inkColor => MtechGlass.isActive(context)
+      ? Theme.of(context).colorScheme.onBackground
+      : _cardFg;
   final Future<String> _versionFuture = bind.mainGetVersion();
 
   @override
@@ -689,18 +694,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       children: [
         Container(
           margin: EdgeInsets.fromLTRB(
-              0, marginTop, 0, bind.isIncomingOnly() ? marginTop : 0),
-          child: Container(
-              decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-                colors: [
-                  _cardBgStart,
-                  _cardBgEnd,
-                ],
-              )),
-              padding: EdgeInsets.all(20),
+              MtechGlass.isActive(context) ? 12 : 0,
+              marginTop,
+              MtechGlass.isActive(context) ? 12 : 0,
+              bind.isIncomingOnly() ? marginTop : 0),
+          child: MtechInstallShell(
+              start: _cardBgStart,
+              end: _cardBgEnd,
               child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -710,7 +710,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                   child: Text(
                                 translate(title),
                                 style: TextStyle(
-                                    color: _cardFg,
+                                    color: _inkColor,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15),
                               ).marginOnly(bottom: 6)),
@@ -722,7 +722,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             translate(content),
                             style: TextStyle(
                                 height: 1.5,
-                                color: _cardFg,
+                                color: _inkColor,
                                 fontWeight: FontWeight.normal,
                                 fontSize: 13),
                           ).marginOnly(bottom: 20),
@@ -738,7 +738,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                         Expanded(
                                           child: Text('Por que instalar?',
                                               style: TextStyle(
-                                                  color: _cardFg,
+                                                  color: _inkColor,
                                                   fontWeight: FontWeight.bold,
                                                   fontSize: 13)),
                                         ),
@@ -746,7 +746,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                             _installTipOpen.value
                                                 ? Icons.keyboard_arrow_up
                                                 : Icons.keyboard_arrow_down,
-                                            color: _cardFg,
+                                            color: _inkColor,
                                             size: 22),
                                       ],
                                     ),
@@ -758,7 +758,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                         translate(content),
                                         style: TextStyle(
                                             height: 1.5,
-                                            color: _cardFg,
+                                            color: _inkColor,
                                             fontWeight: FontWeight.normal,
                                             fontSize: 13),
                                       ),
@@ -777,8 +777,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                       padding: 8,
                                       isOutline: true,
                                       text: translate(btnText),
-                                      textColor: _cardFg,
-                                      borderColor: _cardFg,
+                                      textColor: _inkColor,
+                                      borderColor: _inkColor,
                                       textSize: 20,
                                       radius: 10,
                                       onTap: onPressed,
@@ -797,7 +797,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                         style: TextStyle(
                                             decoration:
                                                 TextDecoration.underline,
-                                            color: _cardFg,
+                                            color: _inkColor,
                                             fontSize: 12),
                                       )).marginOnly(top: 6)),
                             ]
@@ -810,7 +810,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
             child: IconButton(
               icon: Icon(
                 Icons.close,
-                color: _cardFg,
+                color: _inkColor,
                 size: 20,
               ),
               onPressed: closeCard,
