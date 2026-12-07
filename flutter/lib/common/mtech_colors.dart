@@ -68,7 +68,19 @@ class MtechColors {
       c.computeLuminance() > 0.5 ? Colors.black87 : Colors.white;
 
   /// Aplica as cores escolhidas sobre um tema existente.
-  static ThemeData apply(ThemeData t) => MtechGlass.applyTheme(_applyColors(t));
+  static ThemeData apply(ThemeData t) =>
+      MtechGlass.applyTheme(_thinScrollbars(_applyColors(t)));
+
+  /// Barras de rolagem finas (3 pixels) em todo o aplicativo.
+  static ThemeData _thinScrollbars(ThemeData t) {
+    return t.copyWith(
+      scrollbarTheme: t.scrollbarTheme.copyWith(
+        thickness: MaterialStateProperty.all(3.0),
+        radius: const Radius.circular(3),
+        crossAxisMargin: 2,
+      ),
+    );
+  }
 
   static ThemeData _applyColors(ThemeData t) {
     final p = primaryOverride;
