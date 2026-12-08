@@ -15,6 +15,7 @@ import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
 import 'package:flutter_hbb/common/mtech_colors.dart';
 import 'package:flutter_hbb/common/mtech_glass.dart';
 import 'package:flutter_hbb/common/mtech_layout.dart';
+import 'package:flutter_hbb/desktop/widgets/mtech_groups_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_network_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_unattended_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/update_progress.dart';
@@ -149,6 +150,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       if (!isOutgoingOnly) buildPasswordBoard(context),
       if (!isOutgoingOnly) const MtechUnattendedPanel(),
       if (!isOutgoingOnly) const MtechNetworkPanel(),
+      if (!isOutgoingOnly) const MtechGroupsPanel(),
       FutureBuilder<Widget>(
         future: Future.value(
             Obx(() => buildHelpCards(stateGlobal.updateUrl.value))),
