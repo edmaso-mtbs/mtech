@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_hbb/models/peer_model.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
 
 /// Ajustes manuais de layout: tamanho da interface (zoom), largura da
@@ -61,6 +64,67 @@ class MtechLayout {
     await bind.mainSetLocalOption(key: _kEdit, value: '');
     await bind.mainSetLocalOption(key: _kZoom, value: '');
     await bind.mainSetLocalOption(key: _kLeft, value: '');
+    await MtechOrder.clearAll();
+  }
+}
+
+/// Ordem dos cartoes de computadores escolhida arrastando, por aba.
+class MtechOrder {
+  MtechOrder._();
+
+  static const List<String> _tabs = [
+    'recent peer',
+    'fav peer',
+    'discovered peer',
+    'address book peer',
+    'group peer',
+  ];
+
+  static String _key(String tab) =>
+      'mtech-order-${tab.replaceAll(RegExp(r'[^A-Za-z0-9]'), '-')}';
+
+  static List<String> load(String tab) {
+    try {
+      final v = bind.mainGetLocalOption(key: _key(tab));
+      if (v.isEmpty) return [];
+      return List<String>.from(jsonDecode(v));
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Future<void> save(String tab, List<String> ids) async {
+    await bind.mainSetLocalOption(key: _key(tab), value: jsonEncode(ids));
+  }
+
+  /// Aplica a ordem guardada. Computadores novos ficam no fim.
+  static List<Peer> apply(String tab, List<Peer> peers) {
+    final order = load(tab);
+    if (order.isEmpty) return peers;
+    final index = <String, int>{};
+    for (var i = 0; i < order.length; i++) {
+      index[order[i]] = i;
+    }
+    final known = peers.where((p) => index.containsKey(p.id)).toList()
+      ..sort((a, b) => index[a.id]!.compareTo(index[b.id]!));
+    final rest = peers.where((p) => !index.containsKey(p.id)).toList();
+    return [...known, ...rest];
+  }
+
+  /// Poe o cartao [dragged] na posicao do cartao [target].
+  static Future<void> move(
+      String tab, List<String> currentIds, String dragged, String target) async {
+    final ids = [...currentIds];
+    ids.remove(dragged);
+    final t = ids.indexOf(target);
+    ids.insert(t < 0 ? ids.length : t, dragged);
+    await save(tab, ids);
+  }
+
+  static Future<void> clearAll() async {
+    for (final t in _tabs) {
+      await bind.mainSetLocalOption(key: _key(t), value: '');
+    }
   }
 }
 
