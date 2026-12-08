@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'package:flutter_hbb/common/mtech_colors.dart';
+import 'package:flutter_hbb/common/mtech_layout.dart';
 import 'dart:collection';
 
 import 'package:dynamic_layouts/dynamic_layouts.dart';
@@ -288,7 +290,10 @@ class _PeersViewState extends State<_PeersView>
                             crossAxisSpacing: space),
                         itemCount: peers.length,
                         itemBuilder: (BuildContext context, int index) {
-                          return buildOnePeer(peers[index], false);
+                          return _mtechDraggable(
+                              peers[index],
+                              buildOnePeer(peers[index], false),
+                              peers);
                         }));
 
             if (updateEvent == UpdateEvent.load) {
@@ -303,11 +308,51 @@ class _PeersViewState extends State<_PeersView>
             );
           }
         },
-        future: matchPeers(filters[0].value, filters[1].value, peers.peers),
+        future: matchPeers(filters[0].value, filters[1].value, peers.peers)!
+            .then((l) => MtechOrder.apply(widget.peers.name, l)),
       );
     }, obslist);
 
     return body;
+  }
+
+  /// Com o layout manual ligado, os cartoes podem ser arrastados para
+  /// outra posicao. A ordem fica guardada em cada aba.
+  Widget _mtechDraggable(Peer peer, Widget card, List<Peer> all) {
+    if (!MtechLayout.editEnabled) return card;
+    final isGrid = peerCardUiType.value == PeerUiType.grid;
+    final w = 220.0;
+    final h = isGrid ? 140.0 : 42.0;
+    return DragTarget<String>(
+      onWillAcceptWithDetails: (details) => details.data != peer.id,
+      onAcceptWithDetails: (details) async {
+        await MtechOrder.move(widget.peers.name,
+            all.map((p) => p.id).toList(), details.data, peer.id);
+        if (mounted) setState(() {});
+      },
+      builder: (context, candidates, rejected) {
+        return Draggable<String>(
+          data: peer.id,
+          feedback: Material(
+            color: Colors.transparent,
+            child: Opacity(
+              opacity: 0.85,
+              child: SizedBox(width: w, height: h, child: card),
+            ),
+          ),
+          childWhenDragging: Opacity(opacity: 0.3, child: card),
+          child: Container(
+            decoration: candidates.isNotEmpty
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: MtechColors.accent, width: 2),
+                  )
+                : null,
+            child: card,
+          ),
+        );
+      },
+    );
   }
 
   var _queryInterval = const Duration(seconds: 20);
