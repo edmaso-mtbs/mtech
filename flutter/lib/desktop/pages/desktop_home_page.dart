@@ -15,6 +15,7 @@ import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
 import 'package:flutter_hbb/common/mtech_colors.dart';
 import 'package:flutter_hbb/common/mtech_glass.dart';
 import 'package:flutter_hbb/common/mtech_layout.dart';
+import 'package:flutter_hbb/desktop/widgets/mtech_client_body.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_groups_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_network_panel.dart';
 import 'package:flutter_hbb/desktop/widgets/mtech_unattended_panel.dart';
@@ -171,7 +172,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
       ),
     ];
     if (isIncomingOnly) {
+      // Versao cliente: tela simplificada, so o codigo e as instrucoes.
+      children.clear();
       children.addAll([
+        const MtechClientBody(),
         Divider(),
         OnlineStatusWidget(
           onSvcStatusChanged: () {
