@@ -3,6 +3,9 @@ name: Build the flutter version of the RustDesk
 on:
   workflow_call:
     inputs:
+      client-mode:
+        type: boolean
+        default: false
       upload-artifact:
         type: boolean
         default: true
@@ -198,11 +201,20 @@ jobs:
       - name: Set app name and defaults
         shell: bash
         run: |
-          sed -i 's/APP_NAME: RwLock<String> = RwLock::new("RustDesk"/APP_NAME: RwLock<String> = RwLock::new("SuporteMTech"/' libs/hbb_common/src/config.rs
-          grep -q 'RwLock::new("SuporteMTech"' libs/hbb_common/src/config.rs
+          NAME="${{ inputs.client-mode && 'SuporteMTechCliente' || 'SuporteMTech' }}"
+          sed -i "s/APP_NAME: RwLock<String> = RwLock::new(\"RustDesk\"/APP_NAME: RwLock<String> = RwLock::new(\"$NAME\"/" libs/hbb_common/src/config.rs
+          grep -qF "RwLock::new(\"$NAME\"" libs/hbb_common/src/config.rs
           # Acesso direto por IP ligado por padrao (o usuario ainda pode desligar).
           sed -i 's|DEFAULT_SETTINGS: RwLock<HashMap<String, String>> = Default::default();|DEFAULT_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(HashMap::from([("direct-server".to_owned(), "Y".to_owned())]));|' libs/hbb_common/src/config.rs
           grep -qF 'RwLock::new(HashMap::from([("direct-server".to_owned()' libs/hbb_common/src/config.rs
+          # Versao CLIENTE: so recebe conexoes, sem configuracoes, e cada acesso
+          # precisa ser aceito pela pessoa (aprovacao por clique).
+          if [ "${{ inputs.client-mode }}" = "true" ]; then
+            sed -i 's|HARD_SETTINGS: RwLock<HashMap<String, String>> = Default::default();|HARD_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(HashMap::from([("conn-type".to_owned(), "incoming".to_owned()), ("disable-settings".to_owned(), "Y".to_owned()), ("disable-account".to_owned(), "Y".to_owned()), ("disable-ab".to_owned(), "Y".to_owned())]));|' libs/hbb_common/src/config.rs
+            sed -i 's|OVERWRITE_SETTINGS: RwLock<HashMap<String, String>> = Default::default();|OVERWRITE_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(HashMap::from([("approve-mode".to_owned(), "click".to_owned())]));|' libs/hbb_common/src/config.rs
+            grep -qF '"conn-type".to_owned()' libs/hbb_common/src/config.rs
+            grep -qF '("approve-mode".to_owned()' libs/hbb_common/src/config.rs
+          fi
           
       - name: Restore bridge files
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -423,7 +435,7 @@ jobs:
         run: |
           rm -rf ./mtech-dist
           cp -r ./rustdesk ./mtech-dist
-          mv ./mtech-dist/rustdesk.exe ./mtech-dist/SuporteMTech.exe
+          mv ./mtech-dist/rustdesk.exe ./mtech-dist/${{ inputs.client-mode && 'SuporteMTechCliente' || 'SuporteMTech' }}.exe
 
       - name: Upload unsigned
         if: env.UPLOAD_ARTIFACT == 'true'
@@ -492,14 +504,14 @@ jobs:
           python3 ./generate.py -f ../../rustdesk/ -o . -e ../../rustdesk/rustdesk.exe
           popd
           mkdir -p ./SignOutput
-          mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/SuporteMTech-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
+          mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/${{ inputs.client-mode && 'SuporteMTechCliente' || 'SuporteMTech' }}-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
 
       - name: Upload installer for M-Tech
         if: env.UPLOAD_ARTIFACT == 'true'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: SuporteMTech-instalador-${{ matrix.job.arch }}
-          path: ./SignOutput/SuporteMTech-*.exe
+          name: ${{ inputs.client-mode && 'SuporteMTechCliente' || 'SuporteMTech' }}-instalador-${{ matrix.job.arch }}
+          path: ./SignOutput/SuporteMTech*-*.exe
           if-no-files-found: error
 
       - name: Add MSBuild to PATH
